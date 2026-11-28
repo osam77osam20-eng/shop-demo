@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محل النخبة التجاري</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.6;padding-bottom:96px}
+.header{background:#0f766e;color:#fff;padding:18px 16px}
+.header h1{font-size:20px;margin-bottom:4px}
+.header .meta{font-size:13px;opacity:.92}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+.search{width:100%;padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;margin-bottom:10px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.cat-btn{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:6px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
+.cat-btn.active{background:#0f766e;color:#fff;border-color:#0f766e}
+.grid{display:grid;gap:10px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.p-info{flex:1}
+.p-cat{font-size:11px;color:#0f766e;font-weight:700;margin-bottom:2px}
+.p-name{font-size:16px;font-weight:700;margin-bottom:3px}
+.p-desc{font-size:13px;color:#475569;margin-bottom:6px}
+.p-price{font-size:15px;font-weight:700;color:#0f172a}
+.qty-box{display:flex;align-items:center;gap:8px}
+.q-btn{width:34px;height:34px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;font-size:18px;font-weight:700;cursor:pointer}
+.q-btn.add{background:#0f766e;color:#fff;border-color:#0f766e}
+.q-num{min-width:20px;text-align:center;font-weight:700;font-size:15px}
+.checkout{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-top:18px}
+.checkout h2{font-size:17px;margin-bottom:12px;color:#0f172a}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:#334155}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff}
+.send-btn{width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#0f172a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+.bar a{background:#16a34a;color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:700;font-size:14px}
+.empty{text-align:center;color:#64748b;padding:24px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="wrap" style="padding:0">
+    <h1>محل النخبة التجاري</h1>
+    <div class="meta">إب - شارع العدين — التوصيل داخل المدينة خلال ساعتين - الدفع عند الاستلام أو عبر المحافظ الإلكترونية</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <input id="search" class="search" type="search" placeholder="ابحث عن منتج...">
+  <div id="cats" class="cats"></div>
+  <div id="list" class="grid"></div>
+
+  <div id="checkout" class="checkout">
+    <h2>إتمام الطلب عبر واتساب</h2>
+    <div id="cart-summary" style="font-size:14px;color:#334155;margin-bottom:12px">السلة فارغة حالياً.</div>
+    <div class="field">
+      <label>الاسم</label>
+      <input id="c-name" type="text" placeholder="مثال: أحمد محمد">
+    </div>
+    <div class="field">
+      <label>الحي / العنوان</label>
+      <input id="c-addr" type="text" placeholder="مثال: شارع تعز - جوار مسجد...">
+    </div>
+    <div class="field">
+      <label>طريقة الدفع المفضلة</label>
+      <select id="c-pay">
+        <option value="نقداً عند الاستلام">نقداً عند الاستلام</option>
+        <option value="محفظة جوالي">محفظة جوالي</option>
+        <option value="محفظة ون كاش">محفظة ون كاش</option>
+        <option value="محفظة فلوسك">محفظة فلوسك</option>
+        <option value="حاسب الكريمي">حاسب الكريمي</option>
+      </select>
+    </div>
+    <button class="send-btn" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب</button>
+  </div>
+</div>
+
+<div class="bar">
+  <div id="bar-text">0 منتجات | 0 ر.ي</div>
+  <a href="#checkout">مراجعة الطلب</a>
+</div>
+
+<script>
+const SHOP = {"shop_name": "محل النخبة التجاري", "city": "إب - شارع العدين", "whatsapp": "967770000000", "currency": "ر.ي", "delivery_note": "التوصيل داخل المدينة خلال ساعتين - الدفع عند الاستلام أو عبر المحافظ الإلكترونية"};
+const PRODUCTS = [{"id": "1", "name": "قميص قطن رجالي كلاسيك", "category": "ملابس رجالية", "price": 6500, "description": "خامة قطنية باردة ومناسبة للاستخدام اليومي"}, {"id": "2", "name": "حذاء رياضي خفيف", "category": "أحذية", "price": 12000, "description": "نعل مريح للمشي متوفر بمقاسات متعددة"}, {"id": "3", "name": "سماعة بلوتوث لاسلكية", "category": "إلكترونيات", "price": 4500, "description": "صوت نقي وبطارية تدوم حتى 6 ساعات"}, {"id": "4", "name": "شاحن سريع 33 واط", "category": "إلكترونيات", "price": 3800, "description": "متوافق مع أغلب هواتف أندرويد مع كابل تايب سي"}];
+let activeCat = "الكل";
+let cart = {};
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString("en-US");
+}
+
+function renderCats() {
+  const cats = ["الكل", ...new Set(PRODUCTS.map(p => p.category))];
+  const box = document.getElementById("cats");
+  box.innerHTML = cats.map(c =>
+    `<button class="cat-btn ${c===activeCat?"active":""}" onclick="setCat('${esc(c).replace(/'/g,"\\'")}')">${esc(c)}</button>`
+  ).join("");
+}
+
+function setCat(c) {
+  activeCat = c;
+  renderCats();
+  renderList();
+}
+
+function changeQty(id, delta) {
+  const next = (cart[id] || 0) + delta;
+  if (next <= 0) delete cart[id];
+  else cart[id] = next;
+  renderList();
+  updateBar();
+}
+
+function renderList() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const filtered = PRODUCTS.filter(p => {
+    const matchCat = activeCat === "الكل" || p.category === activeCat;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  const box = document.getElementById("list");
+  if (!filtered.length) {
+    box.innerHTML = '<div class="empty">لا توجد منتجات مطابقة للبحث.</div>';
+    return;
+  }
+  box.innerHTML = filtered.map((p, idx) => {
+    const qty = cart[p.id] || 0;
+    const safeId = esc(p.id).replace(/'/g,"\\'");
+    return `<div class="card">
+      <div class="p-info">
+        <div class="p-cat">${esc(p.category)}</div>
+        <div class="p-name">${esc(p.name)}</div>
+        <div class="p-desc">${esc(p.description)}</div>
+        <div class="p-price">${fmt(p.price)} ${esc(SHOP.currency)}</div>
+      </div>
+      <div class="qty-box">
+        ${qty > 0 ? `<button class="q-btn" onclick="changeQty('${safeId}',-1)">-</button><span class="q-num">${qty}</span>` : ""}
+        <button class="q-btn add" onclick="changeQty('${safeId}',1)">+</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function updateBar() {
+  let count = 0, total = 0, lines = [];
+  PRODUCTS.forEach(p => {
+    const q = cart[p.id] || 0;
+    if (q > 0) {
+      count += q;
+      total += q * p.price;
+      lines.push(`${esc(p.name)} × ${q} = ${fmt(q * p.price)} ${esc(SHOP.currency)}`);
+    }
+  });
+  document.getElementById("bar-text").textContent = `${count} منتجات | ${fmt(total)} ${SHOP.currency}`;
+  document.getElementById("cart-summary").innerHTML = lines.length
+    ? lines.join("<br>") + `<br><strong>الإجمالي: ${fmt(total)} ${esc(SHOP.currency)}</strong>`
+    : "السلة فارغة حالياً.";
+}
+
+function sendWhatsApp() {
+  const items = PRODUCTS.filter(p => (cart[p.id] || 0) > 0);
+  if (!items.length) { alert("اختر منتجاً واحداً على الأقل أولاً."); return; }
+  const name = document.getElementById("c-name").value.trim();
+  const addr = document.getElementById("c-addr").value.trim();
+  const pay = document.getElementById("c-pay").value;
+  if (!name) { alert("يرجى كتابة الاسم."); return; }
+  let total = 0;
+  let msg = `*طلب جديد - ${SHOP.shop_name}*\n`;
+  msg += `العميل: ${name}\n`;
+  if (addr) msg += `العنوان: ${addr}\n`;
+  msg += `الدفع: ${pay}\n`;
+  msg += `------------------\n`;
+  items.forEach((p, i) => {
+    const q = cart[p.id];
+    const sub = q * p.price;
+    total += sub;
+    msg += `${i + 1}. ${p.name} × ${q} = ${fmt(sub)} ${SHOP.currency}\n`;
+  });
+  msg += `------------------\n`;
+  msg += `*الإجمالي: ${fmt(total)} ${SHOP.currency}*`;
+  const url = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank");
+}
+
+document.getElementById("search").addEventListener("input", renderList);
+renderCats();
+renderList();
+updateBar();
+</script>
+</body>
+</html>
